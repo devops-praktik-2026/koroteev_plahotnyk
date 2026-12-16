@@ -1,0 +1,10 @@
+metric,mode,count,total,mean,min,max,variance,std,cv_percent
+ci_seconds,no-cache,10,234.0,23.4,17.0,31.0,25.6,5.06,21.622
+ci_seconds,cached,10,224.0,22.4,15.0,33.0,28.267,5.317,23.735
+pip_seconds,no-cache,10,137.0,13.7,11.0,17.0,5.344,2.312,16.874
+pip_seconds,cached,10,111.0,11.1,7.0,15.0,6.1,2.47,22.251
+dependencies_seconds,no-cache,10,137.0,13.7,11.0,17.0,5.344,2.312,16.874
+dependencies_seconds,cached,10,135.0,13.5,8.0,18.0,9.833,3.136,23.228
+test_seconds,no-cache,10,31.0,3.1,3.0,4.0,0.1,0.316,10.201
+test_seconds,cached,10,30.0,3.0,2.0,4.0,0.222,0.471,15.713
+restore_seconds,cached,10,24.0,2.4,1.0,7.0,2.933,1.713,71.362
