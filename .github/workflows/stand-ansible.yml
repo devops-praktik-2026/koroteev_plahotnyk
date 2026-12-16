@@ -27,6 +27,7 @@ jobs:
           tofu_wrapper: false
       - name: Подготовить Ansible и временные ключи
         run: |
+          echo "STAND_STATE_DIR=$RUNNER_TEMP/stand-state" >> "$GITHUB_ENV"
           python -m pip install 'ansible-core~=2.19.0'
           ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/primary"
           ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/secondary"
@@ -42,10 +43,22 @@ jobs:
       - name: Создать, удалить и заново настроить стенд
         run: |
           tofu -chdir=infra/terraform fmt -check
+          mkdir -p "$STAND_STATE_DIR"
+          (
+            flock --exclusive 9
+            if bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"; then
+              echo "Параллельный запуск не был заблокирован" >&2
+              exit 1
+            else
+              test "$?" = 3
+            fi
+          ) 9>"$STAND_STATE_DIR/stand.lock"
           bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"
+          test -s "$STAND_STATE_DIR/terraform.tfstate"
+          test ! -e infra/terraform/terraform.tfstate
           cp infra/ansible/inventory.ini "$RUNNER_TEMP/first-inventory"
           bash scripts/stand.sh down "$RUNNER_TEMP/primary"
-          test -z "$(tofu -chdir=infra/terraform state list)"
+          test -z "$(TF_DATA_DIR="$STAND_STATE_DIR/tofu-data" tofu -chdir=infra/terraform state list)"
           bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"
           diff -u "$RUNNER_TEMP/first-inventory" infra/ansible/inventory.ini
           ansible -i infra/ansible/inventory.ini app --private-key "$RUNNER_TEMP/secondary" \
@@ -54,6 +67,6 @@ jobs:
       - name: Удалить временный стенд
         if: always()
         run: |
-          if test -f infra/terraform/terraform.tfstate; then
+          if test -f "$STAND_STATE_DIR/terraform.tfstate"; then
             bash scripts/stand.sh down "$RUNNER_TEMP/primary"
           fi
