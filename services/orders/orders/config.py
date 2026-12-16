@@ -1,5 +1,6 @@
 """Настройки сервиса заказов."""
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -15,7 +16,7 @@ class Settings(BaseSettings):
     accounts_url: str = "http://localhost:8001"
 
     # Время ожидания ответа сервиса клиентов
-    accounts_timeout_seconds: float = 2.0
+    accounts_timeout_seconds: float = Field(default=2.0, gt=0, le=2.5)
 
     # Подключение к базе данных
     database_url: str = "sqlite:///./orders.db"
