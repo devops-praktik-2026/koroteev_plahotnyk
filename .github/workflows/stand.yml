@@ -1,0 +1,58 @@
+name: Проверка учебного стенда
+
+on:
+  pull_request:
+    paths:
+      - "infra/terraform/**"
+      - "infra/server-image/**"
+      - ".github/workflows/stand.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  recreate:
+    name: Создание и повторное создание стенда
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.10.6
+          tofu_wrapper: false
+      - name: Подготовить временный ключ и проверить конфигурацию
+        run: |
+          ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/stand-key"
+          echo "TF_VAR_ssh_public_key_path=$RUNNER_TEMP/stand-key.pub" >> "$GITHUB_ENV"
+          tofu fmt -check
+          tofu init -input=false -lockfile=readonly
+          tofu validate
+      - name: Проверить создание, удаление и повторное создание
+        run: |
+          tofu apply -input=false -auto-approve
+          tofu output -json servers > "$RUNNER_TEMP/servers-before.json"
+          tofu state list > "$RUNNER_TEMP/resources-before.txt"
+          tofu plan -input=false -detailed-exitcode
+
+          tofu destroy -input=false -auto-approve
+          test -z "$(tofu state list)"
+          test -z "$(docker ps -aq --filter 'name=praktikum-')"
+          test -z "$(docker network ls -q --filter 'name=praktikum-net$')"
+          test -z "$(docker volume ls -q --filter 'name=praktikum-pgdata$')"
+
+          tofu apply -input=false -auto-approve
+          tofu output -json servers > "$RUNNER_TEMP/servers-after.json"
+          tofu state list > "$RUNNER_TEMP/resources-after.txt"
+          diff -u "$RUNNER_TEMP/servers-before.json" "$RUNNER_TEMP/servers-after.json"
+          diff -u "$RUNNER_TEMP/resources-before.txt" "$RUNNER_TEMP/resources-after.txt"
+          tofu plan -input=false -detailed-exitcode
+      - name: Удалить временный стенд
+        if: always()
+        run: |
+          if test -f terraform.tfstate; then
+            tofu destroy -input=false -auto-approve
+          fi
