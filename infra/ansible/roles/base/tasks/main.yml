@@ -1,20 +1,56 @@
+- name: Проверить, что переданы два разных открытых ключа
+  ansible.builtin.assert:
+    that:
+      - stand_access_keys is defined
+      - stand_access_keys | length == 2
+      - stand_access_keys | select('match', '^ssh-(ed25519|rsa) [A-Za-z0-9+/=]+( [^\r\n]*)?$') | list | length == 2
+      - stand_access_keys[0].split()[1] != stand_access_keys[1].split()[1]
+    fail_msg: "Передайте два разных открытых SSH-ключа через stand_access_keys."
+  run_once: true
 
-# Что здесь должно появиться:
-#   - обновление списка пакетов
-#   - системные зависимости, которые нужны приложению
-#   - каталоги под приложение с правильным владельцем
-#   - ключи доступа второго участника пары
-#
-# Каждый шаг пишется так, чтобы повторный запуск ничего не менял.
-# Не «выполни команду mkdir», а «каталог должен существовать»: первая
-# формулировка ломается при повторе, вторая — нет.
-#
-# Подсказка для первых шагов:
-#   ansible.builtin.apt      пакеты
-#   ansible.builtin.file     каталоги и права
-#   ansible.builtin.user     пользователи
-#   ansible.posix.authorized_key   ключи доступа
+- name: Установить системные зависимости
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - curl
+      - python3-venv
+      - supervisor
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
 
-- name: Заглушка, чтобы сценарий запускался до того, как вы его напишете
-  ansible.builtin.debug:
-    msg: "Роль base пока пустая."
+- name: Создать пользователя приложения
+  ansible.builtin.user:
+    name: deploy
+    shell: /bin/bash
+    create_home: true
+
+- name: Создать каталоги приложения
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: deploy
+    group: deploy
+    mode: "0755"
+  loop:
+    - /opt/orders
+    - /opt/orders/releases
+    - /var/log/orders
+
+- name: Создать защищённый каталог для открытых ключей
+  ansible.builtin.file:
+    path: /home/deploy/.ssh
+    state: directory
+    owner: deploy
+    group: deploy
+    mode: "0700"
+
+- name: Установить открытые ключи участников
+  ansible.builtin.blockinfile:
+    path: /home/deploy/.ssh/authorized_keys
+    create: true
+    owner: deploy
+    group: deploy
+    mode: "0600"
+    marker: "# {mark} ANSIBLE MANAGED STAND KEYS"
+    block: "{{ stand_access_keys | join('\n') }}"
