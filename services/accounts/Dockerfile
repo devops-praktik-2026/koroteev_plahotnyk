@@ -7,7 +7,7 @@
 #
 
 # ---------- этап 1: собираем зависимости ----------
-FROM python:3.12-slim AS builder
+FROM mirror.gcr.io/library/python:3.12-slim AS builder
 
 WORKDIR /build
 COPY pyproject.toml ./
@@ -15,7 +15,7 @@ COPY accounts ./accounts
 RUN pip install --no-cache-dir --prefix=/install .
 
 # ---------- этап 2: собираем итоговый образ ----------
-FROM python:3.12-slim
+FROM mirror.gcr.io/library/python:3.12-slim
 
 # Не запускаем приложение от имени администратора: если его взломают,
 # злоумышленник получит права обычного пользователя, а не все сразу.

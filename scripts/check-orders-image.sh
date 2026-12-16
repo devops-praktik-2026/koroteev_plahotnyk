@@ -15,6 +15,7 @@ trap cleanup EXIT
 # Извлекаем исходный сервис целиком: его Dockerfile и контекст до изменений.
 if [ -n "${BASE_REVISION:-}" ]; then
     git archive "$BASE_REVISION" services/orders | tar -x -C "$check_dir"
+    sed -i "s|^FROM python:|FROM mirror.gcr.io/library/python:|" "$check_dir/services/orders/Dockerfile"
     docker build -t orders:before "$check_dir/services/orders"
     before=$(docker image inspect orders:before --format '{{.Size}}')
     after=$(docker image inspect orders:ci --format '{{.Size}}')
