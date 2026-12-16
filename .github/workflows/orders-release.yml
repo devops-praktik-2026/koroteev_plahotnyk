@@ -1,0 +1,32 @@
+name: Публикация пакета заказов
+
+on:
+  push:
+    tags: ["orders-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Собрать пакет сервиса заказов
+        run: |
+          python -m pip install build
+          python -m build --wheel --outdir dist services/orders
+          tar -czf orders-release.tar.gz -C dist . \
+            -C "$GITHUB_WORKSPACE/services/orders" alembic.ini migrations
+      - name: Опубликовать пакет в GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" orders-release.tar.gz
+          else
+            gh release create "$GITHUB_REF_NAME" orders-release.tar.gz --verify-tag
+          fi
