@@ -115,3 +115,45 @@ def test_migrations_share_database_and_orders_can_be_recreated(tmp_path):
         assert "orders" in inspect(engine).get_table_names()
     finally:
         engine.dispose()
+
+
+def test_additive_order_migration_preserves_old_application(tmp_path):
+    from sqlalchemy import create_engine, inspect, select
+    from sqlalchemy.orm import Session
+
+    from orders.models import Order
+
+    database_url = f"sqlite:///{tmp_path / 'orders.db'}"
+    env = os.environ | {"DATABASE_URL": database_url}
+
+    def migrate(command, revision):
+        subprocess.run(
+            [sys.executable, "-m", "alembic", command, revision],
+            cwd=ROOT / "services" / "orders",
+            env=env,
+            check=True,
+        )
+
+    migrate("upgrade", "orders_0001")
+    engine = create_engine(database_url)
+    try:
+        with Session(engine) as session:
+            session.add(Order(account_id=1, item="До обновления", quantity=1))
+            session.commit()
+
+        migrate("upgrade", "head")
+        assert "note" in {column["name"] for column in inspect(engine).get_columns("orders")}
+        with Session(engine) as session:
+            assert session.scalar(select(Order)).item == "До обновления"
+            session.add(Order(account_id=1, item="После обновления", quantity=2))
+            session.commit()
+
+        migrate("downgrade", "orders_0001")
+        assert "note" not in {column["name"] for column in inspect(engine).get_columns("orders")}
+        with Session(engine) as session:
+            assert [order.item for order in session.scalars(select(Order).order_by(Order.id))] == [
+                "До обновления",
+                "После обновления",
+            ]
+    finally:
+        engine.dispose()
