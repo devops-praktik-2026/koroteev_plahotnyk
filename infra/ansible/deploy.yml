@@ -1,0 +1,81 @@
+- name: Установить версию сервиса заказов
+  hosts: app
+  become: true
+  vars:
+    release_dir: "/opt/orders/releases/{{ release_version }}"
+  tasks:
+    - name: Проверить метку релиза
+      ansible.builtin.assert:
+        that:
+          - release_version is match('^orders-v[0-9][0-9A-Za-z.+-]*$')
+
+    - name: Создать каталог версии
+      ansible.builtin.file:
+        path: "{{ release_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Распаковать пакет
+      ansible.builtin.unarchive:
+        src: "{{ release_bundle }}"
+        dest: "{{ release_dir }}"
+
+    - name: Найти Python-пакет
+      ansible.builtin.find:
+        paths: "{{ release_dir }}"
+        patterns: "orders-*.whl"
+      register: orders_wheels
+
+    - name: Проверить комплектность пакета
+      ansible.builtin.assert:
+        that: orders_wheels.matched == 1
+
+    - name: Установить пакет в окружение версии
+      ansible.builtin.pip:
+        name: "{{ orders_wheels.files[0].path }}"
+        virtualenv: "{{ release_dir }}/venv"
+        virtualenv_command: /usr/bin/python3 -m venv
+
+    - name: Подготовить базу данных заказов
+      become_user: deploy
+      ansible.builtin.command:
+        argv:
+          - "{{ release_dir }}/venv/bin/alembic"
+          - -c
+          - "{{ release_dir }}/alembic.ini"
+          - upgrade
+          - head
+        chdir: "{{ release_dir }}"
+      environment:
+        DATABASE_URL: sqlite:////opt/orders/orders.db
+      changed_when: false
+
+    - name: Выбрать установленную версию
+      ansible.builtin.file:
+        src: "{{ release_dir }}"
+        dest: /opt/orders/current
+        state: link
+
+    - name: Настроить службу заказов
+      ansible.builtin.template:
+        src: roles/app/templates/orders.conf.j2
+        dest: /etc/supervisor/conf.d/orders.conf
+        mode: "0644"
+
+    - name: Перечитать конфигурацию и перезапустить заказы
+      ansible.builtin.shell: |
+        set -e
+        supervisorctl reread
+        supervisorctl update orders
+        supervisorctl restart orders
+        supervisorctl status orders
+
+    - name: Записать установленную версию
+      ansible.builtin.copy:
+        content: "{{ release_version }}\n"
+        dest: /opt/orders/VERSION
+        mode: "0644"
+
+    - name: Показать версию
+      ansible.builtin.debug:
+        msg: "Установлена версия {{ release_version }}"
