@@ -5,7 +5,7 @@
 # Собирается автоматически при создании стенда. Вручную:
 #     docker build -t praktikum-server infra/server-image
 
-FROM debian:12-slim
+FROM mirror.gcr.io/library/debian:12-slim
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \

@@ -1,12 +1,12 @@
 # Зависимости собираются отдельно и кешируются до изменения pyproject.toml.
-FROM python:3.12-slim AS dependencies
+FROM mirror.gcr.io/library/python:3.12-slim AS dependencies
 WORKDIR /build
 COPY pyproject.toml .
 RUN python -m venv /opt/venv \
     && python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]))' > requirements.txt \
     && /opt/venv/bin/pip install --no-cache-dir -r requirements.txt
 
-FROM python:3.12-slim AS runtime
+FROM mirror.gcr.io/library/python:3.12-slim AS runtime
 ENV PATH="/opt/venv/bin:$PATH" \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1

@@ -70,6 +70,19 @@
         supervisorctl restart orders
         supervisorctl status orders
 
+    - name: Дождаться ответа сервиса заказов
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8000/health
+        timeout: 2
+        return_content: true
+      register: orders_health
+      until:
+        - orders_health.status == 200
+        - (orders_health.json | default({})).get('status') == 'ok'
+        - (orders_health.json | default({})).get('service') == 'orders'
+      retries: 5
+      delay: 1
+
     - name: Записать установленную версию
       ansible.builtin.copy:
         content: "{{ release_version }}\n"
