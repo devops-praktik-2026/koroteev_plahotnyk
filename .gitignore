@@ -39,3 +39,5 @@ id_rsa*
 *.tfvars
 !*.tfvars.example
 infra/ansible/inventory.ini
+
+infra/ansible/.stand-known-hosts*

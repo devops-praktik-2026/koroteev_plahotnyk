@@ -1,0 +1,59 @@
+name: Сквозная проверка стенда
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "scripts/stand.sh"
+      - ".github/workflows/stand-ansible.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANSIBLE_NOCOLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.10.6
+          tofu_wrapper: false
+      - name: Подготовить Ansible и временные ключи
+        run: |
+          python -m pip install 'ansible-core~=2.19.0'
+          ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/primary"
+          ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/secondary"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          work = Path(os.environ["RUNNER_TEMP"])
+          keys = [(work / f"{name}.pub").read_text().strip() for name in ("primary", "secondary")]
+          (work / "access.json").write_text(json.dumps({"stand_access_keys": keys}))
+          PY
+      - name: Создать, удалить и заново настроить стенд
+        run: |
+          tofu -chdir=infra/terraform fmt -check
+          bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"
+          cp infra/ansible/inventory.ini "$RUNNER_TEMP/first-inventory"
+          bash scripts/stand.sh down "$RUNNER_TEMP/primary"
+          test -z "$(tofu -chdir=infra/terraform state list)"
+          bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"
+          diff -u "$RUNNER_TEMP/first-inventory" infra/ansible/inventory.ini
+          ansible -i infra/ansible/inventory.ini app --private-key "$RUNNER_TEMP/secondary" \
+            --ssh-common-args="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/infra/ansible/.stand-known-hosts -o IdentitiesOnly=yes" \
+            -m ansible.builtin.command -a 'test -w /opt/orders/releases'
+      - name: Удалить временный стенд
+        if: always()
+        run: |
+          if test -f infra/terraform/terraform.tfstate; then
+            bash scripts/stand.sh down "$RUNNER_TEMP/primary"
+          fi
