@@ -22,15 +22,13 @@ output "servers" {
   ]
 }
 
-# ЗАДАНИЕ: добавьте вывод, из которого получается готовый
-# список серверов для сценария настройки. Проверить можно так:
-#
-#     tofu output -raw ansible_inventory > ../ansible/inventory.ini
-#     ansible-playbook -i ../ansible/inventory.ini ../ansible/site.yml
-#
-# output "ansible_inventory" {
-#   value = <<-EOT
-#     [app]
-#     ...
-#   EOT
-# }
+output "ansible_inventory" {
+  description = "Список серверов и опубликованные Docker порты для Ansible"
+  value = join("\n", concat(
+    ["[app]"],
+    [for server in docker_container.server :
+      "${server.name} ansible_host=${one([for port in server.ports : port.ip if port.internal == 22])} ansible_port=${one([for port in server.ports : port.external if port.internal == 22])}"
+    ],
+    ["", "[app:vars]", "ansible_user=deploy", "ansible_python_interpreter=/usr/bin/python3", ""]
+  ))
+}
