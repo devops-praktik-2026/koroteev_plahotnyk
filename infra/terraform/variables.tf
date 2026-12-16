@@ -1,5 +1,5 @@
 # Значения, которые могут отличаться у разных пар.
-# Пароль по умолчанию предназначен только для локального учебного стенда.
+# Передавайте пароль через TF_VAR_db_password.
 
 variable "project_name" {
   description = "Приставка в именах создаваемых объектов"
@@ -43,9 +43,8 @@ variable "db_user" {
 }
 
 variable "db_password" {
-  description = "Пароль базы данных (учебный, только для стенда)"
+  description = "Пароль базы данных стенда"
   type        = string
-  default     = "praktikum"
   sensitive   = true
 }
 

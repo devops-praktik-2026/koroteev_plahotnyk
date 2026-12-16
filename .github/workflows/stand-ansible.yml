@@ -25,6 +25,15 @@ jobs:
         with:
           tofu_version: 1.10.6
           tofu_wrapper: false
+      - name: Передать пароль стенда из GitHub Actions Secrets
+        env:
+          STAND_PASSWORD: ${{ secrets.STAND_CI_DB_PASSWORD }}
+        run: |
+          if [[ -z "$STAND_PASSWORD" ]]; then
+            STAND_PASSWORD=$(openssl rand -hex 24)
+            echo "::add-mask::$STAND_PASSWORD"
+          fi
+          printf 'TF_VAR_db_password=%s\n' "$STAND_PASSWORD" >> "$GITHUB_ENV"
       - name: Подготовить Ansible и временные ключи
         run: |
           echo "STAND_STATE_DIR=$RUNNER_TEMP/stand-state" >> "$GITHUB_ENV"
