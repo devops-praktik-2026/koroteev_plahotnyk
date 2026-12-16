@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
@@ -44,3 +45,11 @@ def client() -> Iterator[TestClient]:
         app.dependency_overrides.clear()
         Base.metadata.drop_all(engine)
         engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def available_accounts(monkeypatch):
+    async def get(self, url, **kwargs):
+        return httpx.Response(200, json={"id": int(url.rsplit("/", 1)[-1])})
+
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)

@@ -58,6 +58,9 @@ jobs:
       - name: Прогнать тесты
         run: pytest --cov-report=term-missing
 
+      - name: Проверить связку сервисов и миграции
+        run: python -m pytest integration --no-cov
+
   docker:
     name: Сборка образов
     runs-on: ubuntu-latest
