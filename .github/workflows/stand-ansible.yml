@@ -6,6 +6,7 @@ on:
       - "infra/**"
       - "scripts/stand.sh"
       - "scripts/deploy-orders.sh"
+      - "scripts/rollback-orders.sh"
       - ".github/workflows/orders-release.yml"
       - ".github/workflows/stand-ansible.yml"
 
@@ -87,6 +88,22 @@ jobs:
             infra/ansible/deploy.yml
           curl --fail --retry 5 --retry-connrefused --max-time 5 http://127.0.0.1:8101/health
           curl --fail --retry 5 --retry-connrefused --max-time 5 http://127.0.0.1:8102/health
+      - name: Проверить откат на обоих серверах
+        run: |
+          ansible-playbook -i infra/ansible/inventory.ini --private-key "$RUNNER_TEMP/primary" \
+            --ssh-common-args="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/infra/ansible/.stand-known-hosts -o IdentitiesOnly=yes" \
+            --extra-vars "release_version=orders-v0.2.0-ci release_bundle=$RUNNER_TEMP/orders-release.tar.gz" \
+            infra/ansible/deploy.yml
+          SECONDS=0
+          bash scripts/rollback-orders.sh orders-v0.1.0-ci "$RUNNER_TEMP/primary"
+          echo "Откат обоих серверов: $SECONDS с"
+          test "$SECONDS" -lt 60
+          for port in 2201 2202; do
+            version=$(ssh -i "$RUNNER_TEMP/primary" -p "$port" -o IdentitiesOnly=yes \
+              -o "UserKnownHostsFile=$PWD/infra/ansible/.stand-known-hosts" \
+              -o StrictHostKeyChecking=yes deploy@127.0.0.1 cat /opt/orders/VERSION)
+            test "$version" = orders-v0.1.0-ci
+          done
       - name: Удалить временный стенд
         if: always()
         run: |

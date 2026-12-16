@@ -50,45 +50,11 @@
         DATABASE_URL: sqlite:////opt/orders/orders.db
       changed_when: false
 
-    - name: Выбрать установленную версию
-      ansible.builtin.file:
-        src: "{{ release_dir }}"
-        dest: /opt/orders/current
-        state: link
-
     - name: Настроить службу заказов
       ansible.builtin.template:
         src: roles/app/templates/orders.conf.j2
         dest: /etc/supervisor/conf.d/orders.conf
         mode: "0644"
 
-    - name: Перечитать конфигурацию и перезапустить заказы
-      ansible.builtin.shell: |
-        set -e
-        supervisorctl reread
-        supervisorctl update orders
-        supervisorctl restart orders
-        supervisorctl status orders
-
-    - name: Дождаться ответа сервиса заказов
-      ansible.builtin.uri:
-        url: http://127.0.0.1:8000/health
-        timeout: 2
-        return_content: true
-      register: orders_health
-      until:
-        - orders_health.status == 200
-        - (orders_health.json | default({})).get('status') == 'ok'
-        - (orders_health.json | default({})).get('service') == 'orders'
-      retries: 5
-      delay: 1
-
-    - name: Записать установленную версию
-      ansible.builtin.copy:
-        content: "{{ release_version }}\n"
-        dest: /opt/orders/VERSION
-        mode: "0644"
-
-    - name: Показать версию
-      ansible.builtin.debug:
-        msg: "Установлена версия {{ release_version }}"
+    - name: Активировать подготовленный пакет
+      ansible.builtin.include_tasks: activate-orders.yml
