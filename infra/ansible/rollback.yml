@@ -1,0 +1,23 @@
+- name: Вернуть ранее установленную версию заказов
+  hosts: app
+  become: true
+  any_errors_fatal: true
+  vars:
+    release_dir: "/opt/orders/releases/{{ release_version }}"
+  tasks:
+    - name: Проверить метку релиза
+      ansible.builtin.assert:
+        that: release_version is match('^orders-v[0-9][0-9A-Za-z.+-]*$')
+
+    - name: Проверить наличие окружения версии
+      ansible.builtin.stat:
+        path: "{{ release_dir }}/venv/bin/uvicorn"
+      register: installed_uvicorn
+
+    - name: Остановиться, если версия отсутствует
+      ansible.builtin.assert:
+        that: installed_uvicorn.stat.exists and installed_uvicorn.stat.executable
+        fail_msg: "Версия {{ release_version }} отсутствует на {{ inventory_hostname }}."
+
+    - name: Активировать установленную ранее версию
+      ansible.builtin.include_tasks: activate-orders.yml
