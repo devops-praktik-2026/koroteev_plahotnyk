@@ -9,7 +9,7 @@ services:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: praktikum
-      POSTGRES_PASSWORD: praktikum
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_DB: accounts
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -22,7 +22,7 @@ services:
   accounts:
     build: ./services/accounts
     environment:
-      DATABASE_URL: postgresql+psycopg://praktikum:praktikum@db:5432/accounts
+      DATABASE_URL: ${POSTGRES_DATABASE_URL:?Set POSTGRES_DATABASE_URL in .env}
     depends_on:
       db:
         condition: service_healthy

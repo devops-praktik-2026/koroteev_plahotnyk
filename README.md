@@ -82,6 +82,13 @@ Makefile             короткие команды: make help
 
 ### Запуск
 
+Скопируйте `.env.example` в `.env`. Заполните `POSTGRES_PASSWORD` своим паролем и
+`POSTGRES_DATABASE_URL` строкой вида
+`postgresql+psycopg://praktikum:<пароль>@db:5432/accounts`. Специальные символы
+в пароле в составе URL нужно процентно кодировать. Если том PostgreSQL уже
+создан, укажите действующий пароль базы.
+
+
 ```bash
 make up
 ```
