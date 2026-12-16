@@ -1,5 +1,5 @@
 # Значения, которые могут отличаться у разных пар.
-# Пароль здесь учебный и нужен только на своей машине. Настоящие пароли
+# Передавайте пароль через TF_VAR_db_password.
 
 variable "project_name" {
   description = "Приставка в именах создаваемых объектов"
@@ -17,6 +17,11 @@ variable "server_count" {
   description = "Сколько учебных «серверов» поднимать"
   type        = number
   default     = 2
+
+  validation {
+    condition     = var.server_count >= 1 && var.server_count <= 10 && floor(var.server_count) == var.server_count
+    error_message = "Число серверов должно быть целым от 1 до 10."
+  }
 }
 
 variable "ssh_base_port" {
@@ -38,9 +43,8 @@ variable "db_user" {
 }
 
 variable "db_password" {
-  description = "Пароль базы данных (учебный, только для стенда)"
+  description = "Пароль базы данных стенда"
   type        = string
-  default     = "praktikum"
   sensitive   = true
 }
 

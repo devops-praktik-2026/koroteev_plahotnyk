@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from orders.accounts_client import ensure_account_exists
 from orders.db import get_session
 from orders.models import Order
 from orders.schemas import OrderCreate, OrderRead
@@ -11,9 +12,14 @@ from orders.schemas import OrderCreate, OrderRead
 router = APIRouter(prefix="/orders", tags=["Заказы"])
 
 
+async def checked_order(payload: OrderCreate) -> OrderCreate:
+    await ensure_account_exists(payload.account_id)
+    return payload
+
+
 @router.post("", response_model=OrderRead, status_code=201, summary="Создать заказ")
 def create_order(
-    payload: OrderCreate,
+    payload: OrderCreate = Depends(checked_order),
     session: Session = Depends(get_session),
 ) -> Order:
     """Создать заказ и вернуть его карточку."""

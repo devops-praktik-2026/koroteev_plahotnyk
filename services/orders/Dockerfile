@@ -16,6 +16,8 @@ RUN groupadd --gid 10001 app \
 WORKDIR /app
 COPY --from=dependencies /opt/venv /opt/venv
 COPY --chown=app:app orders ./orders
+COPY alembic.ini ./
+COPY migrations ./migrations
 USER app
 EXPOSE 8000
-CMD ["uvicorn", "orders.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn orders.main:app --host 0.0.0.0 --port 8000"]

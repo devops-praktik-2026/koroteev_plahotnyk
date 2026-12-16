@@ -1,0 +1,25 @@
+name: Настройка учебного сервера
+
+on:
+  pull_request:
+    paths:
+      - "infra/ansible/**"
+      - "scripts/check-ansible-base.sh"
+      - "infra/server-image/**"
+      - ".github/workflows/ansible.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  configure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install 'ansible-core~=2.19.0'
+      - name: Запустить чистый сервер и проверить сценарий дважды
+        run: bash scripts/check-ansible-base.sh

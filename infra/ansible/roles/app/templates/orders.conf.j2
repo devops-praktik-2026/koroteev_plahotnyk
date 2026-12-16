@@ -1,0 +1,9 @@
+[program:orders]
+directory=/opt/orders
+command=/opt/orders/current/venv/bin/uvicorn orders.main:app --host 0.0.0.0 --port 8000
+user=deploy
+autostart=true
+autorestart=true
+environment=DATABASE_URL="sqlite:////opt/orders/orders.db",PATH="/opt/orders/current/venv/bin:/usr/bin:/bin"
+stdout_logfile=/var/log/orders/stdout.log
+stderr_logfile=/var/log/orders/stderr.log

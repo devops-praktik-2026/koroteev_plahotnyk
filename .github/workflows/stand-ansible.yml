@@ -1,0 +1,95 @@
+name: Сквозная проверка стенда
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "scripts/stand.sh"
+      - "scripts/deploy-orders.sh"
+      - ".github/workflows/orders-release.yml"
+      - ".github/workflows/stand-ansible.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ANSIBLE_NOCOLOR: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.10.6
+          tofu_wrapper: false
+      - name: Передать пароль стенда из GitHub Actions Secrets
+        env:
+          STAND_PASSWORD: ${{ secrets.STAND_CI_DB_PASSWORD }}
+        run: |
+          if [[ -z "$STAND_PASSWORD" ]]; then
+            STAND_PASSWORD=$(openssl rand -hex 24)
+            echo "::add-mask::$STAND_PASSWORD"
+          fi
+          printf 'TF_VAR_db_password=%s\n' "$STAND_PASSWORD" >> "$GITHUB_ENV"
+      - name: Подготовить Ansible и временные ключи
+        run: |
+          echo "STAND_STATE_DIR=$RUNNER_TEMP/stand-state" >> "$GITHUB_ENV"
+          python -m pip install 'ansible-core~=2.19.0'
+          ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/primary"
+          ssh-keygen -q -t ed25519 -N '' -f "$RUNNER_TEMP/secondary"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          work = Path(os.environ["RUNNER_TEMP"])
+          keys = [(work / f"{name}.pub").read_text().strip() for name in ("primary", "secondary")]
+          (work / "access.json").write_text(json.dumps({"stand_access_keys": keys}))
+          PY
+      - name: Создать, удалить и заново настроить стенд
+        run: |
+          tofu -chdir=infra/terraform fmt -check
+          mkdir -p "$STAND_STATE_DIR"
+          (
+            flock --exclusive 9
+            if bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"; then
+              echo "Параллельный запуск не был заблокирован" >&2
+              exit 1
+            else
+              test "$?" = 3
+            fi
+          ) 9>"$STAND_STATE_DIR/stand.lock"
+          bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"
+          test -s "$STAND_STATE_DIR/terraform.tfstate"
+          test ! -e infra/terraform/terraform.tfstate
+          cp infra/ansible/inventory.ini "$RUNNER_TEMP/first-inventory"
+          bash scripts/stand.sh down "$RUNNER_TEMP/primary"
+          test -z "$(TF_DATA_DIR="$STAND_STATE_DIR/tofu-data" tofu -chdir=infra/terraform state list)"
+          bash scripts/stand.sh up "$RUNNER_TEMP/primary" "$RUNNER_TEMP/access.json"
+          diff -u "$RUNNER_TEMP/first-inventory" infra/ansible/inventory.ini
+          ansible -i infra/ansible/inventory.ini app --private-key "$RUNNER_TEMP/secondary" \
+            --ssh-common-args="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/infra/ansible/.stand-known-hosts -o IdentitiesOnly=yes" \
+            -m ansible.builtin.command -a 'test -w /opt/orders/releases'
+      - name: Проверить установку пакета на стенд
+        run: |
+          python -m pip install build
+          python -m build --wheel --outdir dist services/orders
+          tar -czf "$RUNNER_TEMP/orders-release.tar.gz" -C dist . \
+            -C "$GITHUB_WORKSPACE/services/orders" alembic.ini migrations
+          ansible-playbook -i infra/ansible/inventory.ini --private-key "$RUNNER_TEMP/primary" \
+            --ssh-common-args="-o StrictHostKeyChecking=yes -o UserKnownHostsFile=$PWD/infra/ansible/.stand-known-hosts -o IdentitiesOnly=yes" \
+            --extra-vars "release_version=orders-v0.1.0-ci release_bundle=$RUNNER_TEMP/orders-release.tar.gz" \
+            infra/ansible/deploy.yml
+          curl --fail --retry 5 --retry-connrefused --max-time 5 http://127.0.0.1:8101/health
+          curl --fail --retry 5 --retry-connrefused --max-time 5 http://127.0.0.1:8102/health
+      - name: Удалить временный стенд
+        if: always()
+        run: |
+          if test -f "$STAND_STATE_DIR/terraform.tfstate"; then
+            bash scripts/stand.sh down "$RUNNER_TEMP/primary"
+          fi
