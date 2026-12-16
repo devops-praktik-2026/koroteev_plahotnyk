@@ -1,0 +1,14 @@
+FROM python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+
+WORKDIR /app
+
+COPY pyproject.toml .
+COPY constraints.txt .
+COPY orders ./orders
+
+RUN python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]))' > requirements.txt \
+    && pip install --no-cache-dir -c constraints.txt -r requirements.txt
+
+EXPOSE 8000
+
+CMD ["uvicorn", "orders.main:app", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,151 @@
+#0 building with "coursework-a" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile.unoptimized
+#1 transferring dockerfile: 519B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.77kB done
+#5 DONE 0.0s
+
+#6 [2/6] WORKDIR /app
+#6 CACHED
+
+#7 [3/6] COPY pyproject.toml .
+#7 CACHED
+
+#8 [4/6] COPY constraints.txt .
+#8 CACHED
+
+#9 [5/6] COPY orders ./orders
+#9 DONE 0.0s
+
+#10 [6/6] RUN python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]))' > requirements.txt     && pip install --no-cache-dir -c constraints.txt -r requirements.txt
+#10 2.086 Collecting fastapi>=0.115 (from -r requirements.txt (line 1))
+#10 2.538   Downloading fastapi-0.168.1-py3-none-any.whl.metadata (27 kB)
+#10 3.016 Collecting uvicorn>=0.32 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 3.096   Downloading uvicorn-0.58.0-py3-none-any.whl.metadata (6.8 kB)
+#10 3.688 Collecting httpx>=0.27 (from -r requirements.txt (line 3))
+#10 3.769   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#10 5.388 Collecting pydantic>=2.9 (from -r requirements.txt (line 4))
+#10 5.486   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#10 6.124 Collecting pydantic-settings>=2.6 (from -r requirements.txt (line 5))
+#10 6.202   Downloading pydantic_settings-2.16.4-py3-none-any.whl.metadata (4.0 kB)
+#10 13.28 Collecting sqlalchemy>=2.0.36 (from -r requirements.txt (line 6))
+#10 13.36   Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (9.7 kB)
+#10 13.65 Collecting alembic>=1.14 (from -r requirements.txt (line 7))
+#10 13.74   Downloading alembic-1.20.1-py3-none-any.whl.metadata (7.3 kB)
+#10 13.96 Collecting psycopg>=3.2 (from psycopg[binary]>=3.2->-r requirements.txt (line 8))
+#10 14.04   Downloading psycopg-3.3.10-py3-none-any.whl.metadata (4.3 kB)
+#10 14.34 Collecting starlette>=1.6.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#10 14.43   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+#10 14.62 Collecting anyio>=4.1.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#10 14.70   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+#10 14.94 Collecting typing-extensions>=4.13.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#10 15.02   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#10 15.23 Collecting typing-inspection>=0.4.2 (from fastapi>=0.115->-r requirements.txt (line 1))
+#10 15.32   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#10 15.44 Collecting annotated-doc>=0.0.2 (from fastapi>=0.115->-r requirements.txt (line 1))
+#10 15.52   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+#10 15.84 Collecting opentelemetry-api>=1.44.0 (from fastapi>=0.115->-r requirements.txt (line 1))
+#10 15.92   Downloading opentelemetry_api-1.46.1-py3-none-any.whl.metadata (1.5 kB)
+#10 16.17 Collecting click>=7.0 (from uvicorn>=0.32->uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 16.26   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+#10 16.40 Collecting h11>=0.8 (from uvicorn>=0.32->uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 16.48   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#10 16.80 Collecting certifi (from httpx>=0.27->-r requirements.txt (line 3))
+#10 16.88   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#10 17.08 Collecting httpcore==1.* (from httpx>=0.27->-r requirements.txt (line 3))
+#10 17.16   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#10 17.43 Collecting idna (from httpx>=0.27->-r requirements.txt (line 3))
+#10 17.50   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#10 17.64 Collecting annotated-types>=0.6.0 (from pydantic>=2.9->-r requirements.txt (line 4))
+#10 17.73   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+#10 29.53 Collecting pydantic-core==2.50.5 (from pydantic>=2.9->-r requirements.txt (line 4))
+#10 29.72   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#10 29.89 Collecting python-dotenv>=1.2.2 (from pydantic-settings>=2.6->-r requirements.txt (line 5))
+#10 29.97   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+#10 30.53 Collecting Mako (from alembic>=1.14->-r requirements.txt (line 7))
+#10 30.62   Downloading mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+#10 33.15 Collecting psycopg-binary==3.3.10 (from psycopg[binary]>=3.2->-r requirements.txt (line 8))
+#10 33.23   Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+#10 33.75 Collecting httptools>=0.8.0 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 33.83   Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+#10 34.58 Collecting pyyaml>=5.1 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 34.66   Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#10 35.38 Collecting uvloop>=0.15.1 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 35.46   Downloading uvloop-0.24.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (4.9 kB)
+#10 37.99 Collecting watchfiles>=0.20 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 38.06   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+#10 39.77 Collecting websockets>=13.0 (from uvicorn[standard]>=0.32->-r requirements.txt (line 2))
+#10 39.85   Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+#10 40.58 Collecting MarkupSafe>=2.0 (from Mako->alembic>=1.14->-r requirements.txt (line 7))
+#10 40.67   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+#10 40.87 Downloading fastapi-0.168.1-py3-none-any.whl (164 kB)
+#10 42.59 Downloading uvicorn-0.58.0-py3-none-any.whl (89 kB)
+#10 43.32 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#10 43.93 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#10 44.74 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#10 47.44 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#10 58.75    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 192.1 kB/s eta 0:00:00
+#10 58.83 Downloading pydantic_settings-2.16.4-py3-none-any.whl (85 kB)
+#10 59.29 Downloading sqlalchemy-2.1.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.8 MB)
+#10 89.75    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 152.5 kB/s eta 0:00:00
+#10 89.83 Downloading alembic-1.20.1-py3-none-any.whl (270 kB)
+#10 90.95 Downloading psycopg-3.3.10-py3-none-any.whl (228 kB)
+#10 92.20 Downloading psycopg_binary-3.3.10-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.9 MB)
+#10 111.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.9/3.9 MB 201.8 kB/s eta 0:00:00
+#10 111.7 Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+#10 111.8 Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+#10 112.0 Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+#10 112.9 Downloading click-8.5.1-py3-none-any.whl (126 kB)
+#10 113.5 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#10 113.7 Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
+#10 116.6    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.8/552.8 kB 167.1 kB/s eta 0:00:00
+#10 116.6 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#10 117.0 Downloading opentelemetry_api-1.46.1-py3-none-any.whl (65 kB)
+#10 117.6 Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+#10 117.8 Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)
+#10 122.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 202.1 kB/s eta 0:00:00
+#10 122.0 Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+#10 122.4 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#10 122.6 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#10 122.7 Downloading uvloop-0.24.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+#10 138.0    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 292.1 kB/s eta 0:00:00
+#10 138.1 Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+#10 140.3 Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+#10 141.9 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#10 142.8 Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+#10 143.4 Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+#10 143.8 Installing collected packages: websockets, uvloop, typing-extensions, pyyaml, python-dotenv, psycopg-binary, MarkupSafe, idna, httptools, h11, click, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, sqlalchemy, pydantic-core, psycopg, opentelemetry-api, Mako, httpcore, anyio, watchfiles, starlette, pydantic, httpx, alembic, pydantic-settings, fastapi
+#10 146.5 Successfully installed Mako-1.4.3 MarkupSafe-3.0.4 alembic-1.20.1 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 fastapi-0.168.1 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.22 opentelemetry-api-1.46.1 psycopg-3.3.10 psycopg-binary-3.3.10 pydantic-2.14.4 pydantic-core-2.50.5 pydantic-settings-2.16.4 python-dotenv-1.2.4 pyyaml-6.0.5 sqlalchemy-2.1.10 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.58.0 uvloop-0.24.0 watchfiles-1.3.0 websockets-17.4
+#10 146.5 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 147.2 
+#10 147.2 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#10 147.2 [notice] To update, run: pip install --upgrade pip
+#10 DONE 147.4s
+
+#11 exporting to docker image format
+#11 exporting layers
+#11 exporting layers 2.7s done
+#11 exporting manifest sha256:ba4834ddb1c0e1981b8070845e23bdd169ec3866751d4277603a236ebea6fbe3 done
+#11 exporting config sha256:8ab805f91b8e696de0999a8ea86b7529c4e44c3634222af9c4a36c52e61aaaab done
+#11 sending tarball
+#11 sending tarball 2.2s done
+#11 DONE 4.9s
+
+#12 importing to docker
+#12 loading layer e18172c4712a 2.76kB / 2.76kB 1.0s done
+#12 loading layer 03b516776706 30.64MB / 30.64MB 1.0s done
+#12 DONE 1.0s

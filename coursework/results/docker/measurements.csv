@@ -1,0 +1,9 @@
+variant,dockerfile,scenario,description,duration_seconds
+A,unoptimized,S1,Первичная сборка,764.947
+B,optimized,S1,Первичная сборка,696.251
+A,unoptimized,S2,Без изменений,8.1
+B,optimized,S2,Без изменений,1.436
+A,unoptimized,S3,Изменение кода,152.54
+B,optimized,S3,Изменение кода,3.01
+A,unoptimized,S4,Изменение зависимостей,187.264
+B,optimized,S4,Изменение зависимостей,159.179

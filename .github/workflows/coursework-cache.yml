@@ -1,0 +1,85 @@
+name: Coursework Cache Benchmark
+
+on:
+  push:
+    branches:
+      - coursework-cache
+    paths:
+      - '.github/workflows/coursework-cache.yml'
+      - 'coursework/ci/**'
+
+permissions:
+  contents: read
+
+jobs:
+  warmup:
+    name: Prepare pip cache
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore pip cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: coursework-pip-v1-${{ runner.os }}-${{ hashFiles('coursework/ci/constraints.txt', 'services/accounts/pyproject.toml', 'services/orders/pyproject.toml') }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install \
+            -c coursework/ci/constraints.txt \
+            -e "./services/accounts[dev]" \
+            -e "./services/orders[dev]"
+
+  benchmark:
+    name: Run ${{ matrix.repeat }} - ${{ matrix.mode }}
+    needs: warmup
+    runs-on: ubuntu-24.04
+
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        repeat: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        mode: [no-cache, cached]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore pip cache
+        if: matrix.mode == 'cached'
+        id: pip-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.cache/pip
+          key: coursework-pip-v1-${{ runner.os }}-${{ hashFiles('coursework/ci/constraints.txt', 'services/accounts/pyproject.toml', 'services/orders/pyproject.toml') }}
+          fail-on-cache-miss: true
+
+      - name: Install dependencies
+        shell: bash
+        run: |
+          if [ "${{ matrix.mode }}" = "no-cache" ]; then
+            export PIP_NO_CACHE_DIR=1
+          fi
+
+          python -m pip install \
+            -c coursework/ci/constraints.txt \
+            -e "./services/accounts[dev]" \
+            -e "./services/orders[dev]"
+
+      - name: Run tests
+        run: |
+          pytest --cov-report=term-missing

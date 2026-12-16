@@ -1,0 +1,46 @@
+#0 building with "coursework-b" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile.optimized
+#1 transferring dockerfile: 518B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 1.74kB done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#5 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#5 DONE 0.0s
+
+#6 [3/6] COPY pyproject.toml .
+#6 CACHED
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [4/6] COPY constraints.txt .
+#8 CACHED
+
+#9 [5/6] RUN python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]))' > requirements.txt     && pip install --no-cache-dir -c constraints.txt -r requirements.txt
+#9 CACHED
+
+#10 [6/6] COPY orders ./orders
+#10 CACHED
+
+#11 exporting to docker image format
+#11 exporting layers done
+#11 exporting manifest sha256:a6827a38f4b01253806eb0022620cca2dd895225c30608a15e7c8959eceede03 done
+#11 exporting config sha256:90c025d1fd9462977082e722674270db91f364c4eb7f12b0bb2ef88242d40f66 done
+#11 sending tarball
+#11 sending tarball 1.2s done
+#11 DONE 1.2s
+
+#12 importing to docker
+#12 DONE 0.0s

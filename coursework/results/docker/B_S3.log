@@ -1,0 +1,53 @@
+#0 building with "coursework-b" instance using docker-container driver
+
+#1 [internal] load build definition from Dockerfile.optimized
+#1 transferring dockerfile: 518B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#2 DONE 1.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.77kB done
+#5 DONE 0.0s
+
+#6 [1/6] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#6 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#6 DONE 0.0s
+
+#7 [2/6] WORKDIR /app
+#7 CACHED
+
+#8 [3/6] COPY pyproject.toml .
+#8 CACHED
+
+#9 [4/6] COPY constraints.txt .
+#9 CACHED
+
+#10 [5/6] RUN python -c 'import tomllib; print("\n".join(tomllib.load(open("pyproject.toml", "rb"))["project"]["dependencies"]))' > requirements.txt     && pip install --no-cache-dir -c constraints.txt -r requirements.txt
+#10 CACHED
+
+#11 [6/6] COPY orders ./orders
+#11 DONE 0.0s
+
+#12 exporting to docker image format
+#12 exporting layers 0.0s done
+#12 exporting manifest sha256:5e6d19903050b503cceadace72afa7dcef27ab015accd709c6e6e0267b1ee2ab done
+#12 exporting config sha256:53d65bddf7db9276824df39df5f4d61f31163e67d259d943bbabd4c22c42a760 done
+#12 sending tarball
+#12 sending tarball 1.2s done
+#12 DONE 1.3s
+
+#13 importing to docker
+#13 loading layer 9d322c14ffa8 2.76kB / 2.76kB 0.0s done
+#13 DONE 0.0s
